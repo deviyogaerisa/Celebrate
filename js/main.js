@@ -131,6 +131,7 @@
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
+        video2Visible = en.isIntersecting;
         if (en.isIntersecting) { var pr = video2.play(); if (pr && pr.catch) pr.catch(function () {}); }
         else video2.pause();
       });
@@ -144,6 +145,7 @@
     glide(strip, target, 1.7);
   }
 
+  var video2Visible = false;
   var introRan = false;
   function runIntro() {
     if (introRan) return;
@@ -196,6 +198,7 @@
       if (i === cur) return;
       cur = i;
       var di = i >= N ? 0 : i;
+      if (di === N - 1) playVideo();
       letters.forEach(function (L, k) { if (!L) return; if (k === i) playLetter(L); else resetLetter(L); });
       dots.forEach(function (d, k) { d.classList.toggle('on', k === di); });
     }
@@ -301,6 +304,23 @@
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && body.classList.contains('is-isi')) playVideo();
   });
+
+  /* ---- video kanan: tombol play cadangan (iPhone Mode Daya Rendah menolak autoplay) ---- */
+  var playBtn = document.createElement('button');
+  playBtn.type = 'button'; playBtn.className = 'playbtn';
+  playBtn.setAttribute('aria-label', 'Putar video'); playBtn.innerHTML = '&#9654;';
+  mainVideo.parentNode.appendChild(playBtn);
+  function syncPlayBtn() { playBtn.classList.toggle('show', mainVideo.paused); }
+  ['play', 'playing', 'pause', 'ended', 'loadeddata'].forEach(function (ev) { mainVideo.addEventListener(ev, syncPlayBtn); });
+  playBtn.addEventListener('click', function (e) { e.stopPropagation(); mainVideo.muted = true; playVideo(); });
+  ['touchend', 'click'].forEach(function (ev) {
+    document.addEventListener(ev, function () {
+      if (!body.classList.contains('is-isi')) return;
+      if (mainVideo.paused) playVideo();
+      if (video2Visible && video2.paused) { var q = video2.play(); if (q && q.catch) q.catch(function () {}); }
+    }, { passive: true });
+  });
+  setInterval(function () { if (body.classList.contains('is-isi')) syncPlayBtn(); }, 1500);
 
   /* ---- keyboard galeri ---- */
   strip.addEventListener('keydown', function (e) {

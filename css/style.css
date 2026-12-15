@@ -251,3 +251,19 @@ body{overflow:hidden;position:fixed;inset:0;width:100%}
   .video-box{width:365px}
   .hero-frame{width:1800px}
 }
+
+
+/* ===== Revisi 15: tombol play video + petunjuk putar HP ===== */
+.playbtn{position:absolute;left:50%;top:50%;z-index:6;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;
+  display:none;align-items:center;justify-content:center;border:1px solid rgba(236,232,225,.6);
+  background:rgba(0,0,0,.55);color:var(--paper);font-size:24px;line-height:1;padding-left:5px;cursor:pointer;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.playbtn.show{display:flex}
+.rotate-hint{display:none}
+.fit .rotate-hint{display:block;position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));
+  text-align:center;z-index:20;pointer-events:none;padding:0 20px;
+  font:300 13px/1.4 var(--sans);letter-spacing:.04em;color:rgba(236,232,225,.7);opacity:0}
+.fit.is-hero .rotate-hint{animation:hintA 9s ease 1.5s both}
+.fit.is-isi .rotate-hint{animation:hintB 9s ease .5s both}
+@keyframes hintA{0%{opacity:0}12%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@keyframes hintB{0%{opacity:0}12%{opacity:1}85%{opacity:1}100%{opacity:0}}
