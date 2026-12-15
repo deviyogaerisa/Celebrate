@@ -1,14 +1,19 @@
 (function () {
   /* HP portrait: tampilkan kanvas desktop 1280x720 persis, diperkecil agar pas dengan lebar layar */
   var DW = 1280, DH = 720;
+  var onLayout = null;
   function fitStage() {
     var app = document.getElementById('app');
+    var bd = document.body;
     var vv = window.visualViewport;
     var vw = Math.round((vv && vv.width) || window.innerWidth || document.documentElement.clientWidth);
     var vh = Math.round((vv && vv.height) || window.innerHeight || document.documentElement.clientHeight);
     var portrait = vh > vw;
-    document.body.classList.toggle('fit', portrait);
-    if (portrait) {
+    var mob = portrait && bd.classList.contains('is-isi'); // halaman isi di HP berdiri: tata letak khusus HP
+    var fit = portrait && !mob;                            // loading + cover: kanvas desktop diperkecil
+    bd.classList.toggle('mob', mob);
+    bd.classList.toggle('fit', fit);
+    if (fit) {
       var sc = vw / DW;
       app.style.width = DW + 'px'; app.style.height = DH + 'px';
       app.style.transform = 'scale(' + sc + ')';
@@ -16,6 +21,7 @@
     } else {
       app.removeAttribute('style');
     }
+    if (onLayout) onLayout(mob);
   }
   fitStage();
   window.addEventListener('resize', fitStage);
@@ -131,9 +137,14 @@
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        video2Visible = en.isIntersecting;
-        if (en.isIntersecting) { var pr = video2.play(); if (pr && pr.catch) pr.catch(function () {}); }
-        else video2.pause();
+        video2Visible = en.isIntersecting && phase !== 'photos';
+        if (video2Visible) {
+          var pr = video2.play(); if (pr && pr.catch) pr.catch(function () {});
+          if (phase === 'intro') armNext();
+        } else {
+          video2.pause();
+          clearTimeout(nextT); nextBtn.classList.remove('show');
+        }
       });
     }, { root: strip, threshold: 0.6 }).observe(video2);
   }
@@ -146,6 +157,68 @@
   }
 
   var video2Visible = false;
+
+  /* ---- HP berdiri: fase 1 = foto+kutipan lalu video, fase 2 = foto, surat, video ---- */
+  var phase = '', nextT = null;
+  var nextBtn = document.createElement('button');
+  nextBtn.type = 'button'; nextBtn.className = 'next-btn'; nextBtn.innerHTML = 'Lanjut &#8595;';
+  strip.parentNode.appendChild(nextBtn);
+  function applyPhase() {
+    body.classList.toggle('ph-intro', phase === 'intro');
+    body.classList.toggle('ph-photos', phase === 'photos');
+  }
+  function goPhotos() {
+    clearTimeout(nextT);
+    phase = 'photos'; video2Visible = false;
+    nextBtn.classList.remove('show');
+    applyPhase();
+    try { video2.pause(); } catch (e) {}
+    startSlider();
+  }
+  var backed = false; // pengguna sengaja kembali ke kiri: jangan lanjut otomatis
+  function armNext() {
+    nextBtn.classList.add('show');
+    clearTimeout(nextT);
+    if (!backed) nextT = setTimeout(goPhotos, 12000);
+  }
+  /* geser ke kanan dari foto/surat/video kanan = kembali ke foto dan video kiri */
+  function goIntro() {
+    clearTimeout(nextT);
+    backed = true; phase = 'intro';
+    applyPhase();
+    strip.style.scrollBehavior = 'auto';
+    strip.scrollLeft = strip.scrollWidth;
+    requestAnimationFrame(function () { strip.style.scrollBehavior = ''; });
+    video2Visible = true;
+    var pr = video2.play(); if (pr && pr.catch) pr.catch(function () {});
+    nextBtn.classList.add('show');
+  }
+  (function () {
+    var sx = 0, sy = 0, ph0 = '', v0 = false, on = false;
+    document.addEventListener('touchstart', function (e) {
+      if (!body.classList.contains('mob') || e.touches.length !== 1) { on = false; return; }
+      on = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; ph0 = phase; v0 = video2Visible;
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (!on) return; on = false;
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      if (ph0 === 'photos' && phase === 'photos' && dx > 0) goIntro();
+      else if (ph0 === 'intro' && phase === 'intro' && v0 && dx < 0) goPhotos();
+    }, { passive: true });
+  })();
+  nextBtn.addEventListener('click', goPhotos);
+  onLayout = function (mob) {
+    if (!body.classList.contains('is-isi')) return;
+    if (mob) {
+      if (!phase) phase = sliderOn ? 'photos' : 'intro';
+    } else {
+      phase = ''; clearTimeout(nextT); nextBtn.classList.remove('show');
+      startSlider();
+    }
+    applyPhase();
+  };
+
   var introRan = false;
   function runIntro() {
     if (introRan) return;
@@ -292,8 +365,9 @@
       isi.removeAttribute('aria-hidden');
       isi.scrollTop = 0;
       playVideo();
+      fitStage();
       runIntro();
-      startSlider();
+      if (!body.classList.contains('mob')) startSlider();
       setTimeout(function () { curtain.classList.remove('on'); }, 150);
     }, 700);
   });
@@ -317,7 +391,7 @@
     document.addEventListener(ev, function () {
       if (!body.classList.contains('is-isi')) return;
       if (mainVideo.paused) playVideo();
-      if (video2Visible && video2.paused) { var q = video2.play(); if (q && q.catch) q.catch(function () {}); }
+      if (video2Visible && phase !== 'photos' && video2.paused) { var q = video2.play(); if (q && q.catch) q.catch(function () {}); }
     }, { passive: true });
   });
   setInterval(function () { if (body.classList.contains('is-isi')) syncPlayBtn(); }, 1500);
