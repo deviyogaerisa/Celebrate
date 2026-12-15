@@ -234,12 +234,20 @@ body.is-isi .isi{opacity:1;visibility:visible}
 .letter-text .to{font-weight:700}
 .letter-text .sign,.letter-text .sign em{font-weight:300;font-style:normal}
 
-/* ===== Revisi 13: HP portrait = isi yang sama seperti desktop (foto+video kiri di atas, slider kanan di bawah) ===== */
-@media (orientation:portrait){
-  .grid{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,34fr) minmax(0,66fr);gap:10px}
-  .strip-wrap{width:100%}
-  .video-box{justify-self:center;height:100%;max-width:100%}
-  .q-text{font-size:min(4.2vh,5.6vw)}
-  /* banner: bagian tengah (judul + tombol) selalu utuh, sisi kiri/kanan terpotong */
-  .hero-frame{height:auto;width:230vw;aspect-ratio:2080/832}
+/* ===== Revisi 13: HP portrait = tampilan desktop persis (kanvas 1280x720 diperkecil sesuai lebar layar) ===== */
+.fit .app{position:absolute;left:0;margin:0;transform-origin:0 0}
+.fit .panel{height:100%}
+.fit .isi-head h1{font-size:26px}
+.fit .q-text{font-size:46px}
+
+
+/* ===== Revisi 14: HP = tampilan desktop persis (versi final) ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+body{overflow:hidden;position:fixed;inset:0;width:100%}
+.fit .app{position:absolute;left:0;top:0;margin:0;transform-origin:0 0;flex:none}
+.fit .isi,.fit .hero,.fit .loader{min-width:0}
+/* cadangan untuk iPhone lama yang belum mengenal aspect-ratio */
+@supports not (aspect-ratio:1/1){
+  .video-box{width:365px}
+  .hero-frame{width:1800px}
 }
