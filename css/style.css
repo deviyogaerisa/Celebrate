@@ -1,0 +1,235 @@
+:root{
+  --black:#000;
+  --ink:#0b0b0b;
+  --paper:#ece8e1;
+  --mute:#8d8a85;
+  --line:rgba(236,232,225,.16);
+  --serif:"Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --sans:"Lato", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--black);color:var(--paper);font-family:var(--sans)}
+body.is-loading,body.is-hero{overflow:hidden}
+img,video{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
+
+/* ===== Bingkai landscape: penuh layar, sama di desktop dan HP ===== */
+.app{
+  position:relative;width:100vw;height:100vh;height:100dvh;margin:0 auto;
+  overflow:hidden;background:var(--black);
+}
+
+/* ===== 1. Loading ===== */
+.loader{
+  position:absolute;inset:0;z-index:4;background:var(--black);
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity 1s ease,visibility 1s;
+}
+.loader video{width:100%;height:100%;object-fit:contain}
+body:not(.is-loading) .loader{opacity:0;visibility:hidden;pointer-events:none}
+
+/* ===== 2. Banner landscape ===== */
+.hero{
+  position:absolute;inset:0;z-index:2;background:var(--black);overflow:hidden;
+  opacity:0;visibility:hidden;transform:scale(1.03);
+  transition:opacity 1.4s ease .2s,transform 2.4s ease .2s,visibility 0s linear 1.6s;
+}
+body.is-hero .hero{opacity:1;visibility:visible;transform:scale(1);transition-delay:.2s,.2s,0s}
+body.is-isi .hero{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .8s ease}
+
+.hero{display:flex;align-items:center;justify-content:center}
+/* banner memenuhi layar: tinggi penuh, sisi kiri/kanan terpotong rapi sesuai rasio layar (teks tetap di tengah) */
+.hero-frame{position:relative;flex:none;height:100%;aspect-ratio:2080/832}
+.hero-frame img{width:100%;height:100%;object-fit:cover}
+/* area klik tepat di atas tombol "LET'S OPEN LOVE" pada foto */
+.hotspot{
+  position:absolute;left:44.375%;top:86.6%;width:11.25%;height:5.5%;
+  border-radius:999px;cursor:pointer;
+  transition:box-shadow .3s,background .3s;
+  animation:breathe 2.8s ease-in-out 2.2s infinite;
+}
+.hotspot:hover,.hotspot:focus-visible{
+  background:rgba(255,255,255,.14);
+  box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 28px rgba(255,255,255,.45);animation:none;
+}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 0 0 8px rgba(255,255,255,.18)}}
+
+/* ===== 3. Isi ===== */
+.isi{
+  position:absolute;inset:0;z-index:1;background:var(--ink);
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  opacity:0;visibility:hidden;transition:opacity 1s ease .1s;
+}
+body.is-isi .isi{opacity:1;visibility:visible}
+
+.isi-head{
+  position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:center;
+  padding:10px 16px;background:rgba(11,11,11,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+}
+.isi-head h1{font:500 clamp(18px,2.4vw,26px)/1 var(--serif);letter-spacing:.02em}
+
+/* Landscape: satu layar penuh. Kiri foto geser, kanan video memenuhi bingkainya */
+.isi{display:flex;flex-direction:column}
+.grid{
+  flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+  padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));
+}
+.right{display:contents}
+.strip-wrap{min-width:0;min-height:0}
+.strip{
+  height:100%;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-behavior:smooth;
+}
+.strip::-webkit-scrollbar{display:none}
+.strip figure{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:start;background:#000;overflow:hidden}
+.strip figure::before{content:"";position:absolute;inset:-30px;background:var(--bg) center/cover;filter:blur(26px) brightness(.4)}
+.strip img{position:relative;width:100%;height:100%;object-fit:contain;filter:grayscale(1)}
+.strip figure{filter:grayscale(1)}
+
+/* video memenuhi bingkainya (rasio 9:16 = rasio video, tanpa tepi kosong) */
+.video-box{height:100%;aspect-ratio:9/16;background:#000;overflow:hidden}
+.video-box video{width:100%;height:100%;object-fit:cover;background:#000}
+@media (max-height:520px){.isi-head{padding:6px 16px}}
+
+/* ===== Transisi ke isi ===== */
+.curtain{position:absolute;inset:0;background:var(--black);z-index:9;opacity:0;pointer-events:none;transition:opacity .7s ease}
+.curtain.on{opacity:1;pointer-events:auto}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+/* ===== Slide: panel 1 (foto + video) lalu panel 2 (video baru) ===== */
+.isi{display:block;overflow-y:hidden}
+.isi.free{overflow-y:auto}
+.panel{position:relative;height:100vh;height:100dvh}
+.panel-1{display:flex;flex-direction:column}
+.isi-head{position:relative}
+.panel-2{background:#000;display:flex;align-items:center;justify-content:center}
+.panel-2 video{width:100%;height:100%;object-fit:contain;background:#000}
+
+/* ===== Tulisan di atas foto ===== */
+.strip-wrap{position:relative}
+.quote{
+  position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:0 clamp(18px,5%,64px) clamp(18px,9%,72px);
+  background:linear-gradient(to top,rgba(0,0,0,.86) 0%,rgba(0,0,0,.5) 45%,rgba(0,0,0,0) 85%);
+}
+.q-line{display:block;height:1px;width:clamp(48px,12%,120px);background:var(--paper);
+  transform-origin:left center;transform:scaleX(0);margin-bottom:clamp(8px,2.2vh,20px)}
+.q-text{font:italic 400 min(6.4vh,3.6vw)/1.18 var(--serif);color:var(--paper);text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.q-text .ln{display:block}
+.q-text .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-right:.26em}
+.q-text .w>span{display:inline-block}
+.q-text .w.em>span{font-style:normal;font-weight:500;color:#fff;letter-spacing:.01em}
+
+/* ===== Revisi: foto overlay di video kanan + video 2 naik di kiri ===== */
+.strip-wrap{overflow:hidden}
+.video-box{position:relative}
+.duo{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.duo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:grayscale(1)}
+.slide2{position:absolute;inset:0;z-index:4;background:#000;overflow:hidden;visibility:hidden}
+.slide2 video{width:100%;height:100%;object-fit:cover;background:#000}
+.no-gsap .duo #photoBride{opacity:.8}
+
+/* ===== Revisi 2: kartu foto kecil + carousel kiri (foto & video) ===== */
+.strip figure.vid{filter:none;background:#000}
+.strip figure.vid::before{display:none}
+.strip figure.vid video{width:100%;height:100%;object-fit:cover}
+.strip{cursor:grab;user-select:none;-webkit-user-select:none}
+.strip img,.card img{-webkit-user-drag:none;user-select:none}
+.duo{pointer-events:none}
+.card{position:absolute;left:19%;top:3%;width:62%;height:44%;z-index:2;opacity:0;overflow:hidden;
+  border-radius:10px;background:#000;box-shadow:0 10px 36px rgba(0,0,0,.55);border:1px solid rgba(236,232,225,.28);
+  pointer-events:auto;cursor:pointer}
+.card-scroll{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.card-scroll::-webkit-scrollbar{display:none}
+.duo .card-scroll img{position:static;flex:0 0 100%;width:100%;height:100%;object-fit:cover;opacity:1;
+  scroll-snap-align:start;filter:grayscale(1)}
+.dots{position:absolute;left:0;right:0;bottom:8px;display:flex;gap:6px;justify-content:center;pointer-events:none}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(236,232,225,.4);transition:background .3s,transform .3s}
+.dots i.on{background:var(--paper);transform:scale(1.25)}
+.toggle{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:3;pointer-events:auto;
+  font:400 12px/1 var(--sans);letter-spacing:.06em;color:var(--paper);background:rgba(0,0,0,.55);
+  border:1px solid rgba(236,232,225,.35);border-radius:999px;padding:8px 14px;cursor:pointer;
+  backdrop-filter:blur(6px);opacity:0}
+.no-gsap .card,.no-gsap .toggle{opacity:1}
+.no-gsap .toggle{display:none}
+@media (max-height:520px){.toggle{font-size:10px;padding:6px 10px;bottom:6px}}
+
+/* ===== Revisi 3: kartu foto samar, tanpa tombol ===== */
+.card{cursor:grab;box-shadow:0 8px 28px rgba(0,0,0,.4)}
+.no-gsap .card{opacity:.7}
+.toggle{display:none!important}
+
+/* ===== Revisi 4: foto overlay samar yang bisa di-scroll ke bawah di atas video kanan ===== */
+.duo{pointer-events:none}
+.pscroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;pointer-events:auto;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;padding-top:4%;
+  display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2vh,20px);overscroll-behavior:contain}
+.pscroll::-webkit-scrollbar{display:none}
+.pcard{flex:none;width:84%;opacity:0;border-radius:10px;overflow:hidden;
+  border:1px solid rgba(236,232,225,.28);box-shadow:0 8px 28px rgba(0,0,0,.4)}
+.duo .pcard img{position:static;inset:auto;width:100%;height:auto;object-fit:fill;opacity:1;filter:none;display:block}
+.pspacer{flex:none;width:100%;height:100%}
+.no-gsap .pcard{opacity:.7}
+.hint{position:absolute;left:0;right:0;bottom:12px;z-index:3;text-align:center;pointer-events:none;opacity:0;
+  font:400 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--paper);text-shadow:0 1px 10px #000}
+.no-gsap .hint{display:none}
+
+/* ===== Revisi 5: satu foto per layar, jalan sendiri + bisa digeser ===== */
+.pscroll{padding-top:0;gap:0;scroll-snap-type:y mandatory}
+.pslide{flex:none;width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  scroll-snap-align:start;scroll-snap-stop:always}
+
+/* ===== Revisi 6: foto jadi kotak kecil (tidak penuh), di bagian atas video ===== */
+.pslide{align-items:flex-start;padding-top:6%}
+.pcard{width:54%;border-radius:8px}
+.duo .pcard img{max-height:44vh;object-fit:cover}
+@media (max-height:520px){.pslide{padding-top:4%}.duo .pcard img{max-height:48vh}}
+
+/* ===== Revisi 7: bulatan penanda slide (foto 1-5, video) ===== */
+.duo .dots{z-index:3;bottom:14px;gap:7px}
+.duo .dots i{background:rgba(236,232,225,.45);box-shadow:0 0 6px rgba(0,0,0,.6)}
+.duo .dots i.on{background:var(--paper)}
+
+/* ===== Revisi 8: kanan bukan overlay lagi. Foto dan video tampil satu per satu (geser atas-bawah) ===== */
+.video-box .pscroll{position:absolute;inset:0;z-index:1;display:block;overflow-y:auto;overflow-x:hidden;padding:0;gap:0;
+  scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.video-box .pscroll::-webkit-scrollbar{display:none}
+.video-box .pslide{position:relative;display:block;width:100%;height:100%;padding:0;overflow:hidden;background:#000;
+  scroll-snap-align:start;scroll-snap-stop:always}
+.video-box .pslide::before{content:"";position:absolute;inset:-30px;background:var(--bg) center/cover;filter:blur(26px) brightness(.45)}
+.video-box .pslide img{position:relative;width:100%;height:100%;max-height:none;object-fit:contain;opacity:1;filter:none}
+.video-box .pslide.pvid::before{display:none}
+.video-box .pslide video{width:100%;height:100%;object-fit:cover;background:#000}
+.video-box .dots{position:absolute;left:0;right:0;bottom:14px;z-index:3;gap:7px}
+.video-box .dots i{background:rgba(236,232,225,.45);box-shadow:0 0 6px rgba(0,0,0,.6)}
+.video-box .dots i.on{background:var(--paper)}
+
+/* ===== Revisi 9: foto memenuhi frame kanan (rasio 9:16, di-crop rapi), geser otomatis/manual ===== */
+.video-box .pslide::before{display:none}
+.video-box .pslide img{width:100%;height:100%;object-fit:cover;object-position:center}
+.video-box .pslide:nth-child(8) img{object-position:50% 40%}
+
+/* ===== Revisi 10: foto no. 3 = surat undangan di atas foto ===== */
+.video-box .pslide.letter img{filter:brightness(.32) saturate(.9)}
+.letter-text{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;
+  padding:6% 9% 11%;text-align:center;font:italic 400 14px/1.4 var(--serif);color:var(--paper);text-shadow:0 1px 10px rgba(0,0,0,.7)}
+.letter-text p{margin:0 0 .75em}
+.letter-text .to{font-style:normal;font-weight:500;letter-spacing:.02em}
+.letter-text .sign{margin:.4em 0 0}
+.letter-text .sign em{display:block;margin-top:.25em}
+
+/* ===== Revisi 11: surat lebih kecil, font normal (tidak miring), muncul dengan animasi GSAP ===== */
+.letter-text{font:400 12px/1.5 var(--sans);letter-spacing:.01em}
+.letter-text .to{font-weight:700}
+.letter-text .sign em{font-style:normal;font-weight:300}
+
+/* ===== Revisi 12: hanya baris pertama yang tebal, sisanya sama seperti baris paling bawah ===== */
+.letter-text{font-weight:300}
+.letter-text .to{font-weight:700}
+.letter-text .sign,.letter-text .sign em{font-weight:300;font-style:normal}
