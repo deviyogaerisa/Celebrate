@@ -233,3 +233,9 @@ body.is-isi .isi{opacity:1;visibility:visible}
 .letter-text{font-weight:300}
 .letter-text .to{font-weight:700}
 .letter-text .sign,.letter-text .sign em{font-weight:300;font-style:normal}
+
+/* ===== Revisi 13: HP portrait = tampilan desktop persis (kanvas 1280x720 diperkecil sesuai lebar layar) ===== */
+.fit .app{position:absolute;left:0;margin:0;transform-origin:0 0}
+.fit .panel{height:100%}
+.fit .isi-head h1{font-size:26px}
+.fit .q-text{font-size:46px}
