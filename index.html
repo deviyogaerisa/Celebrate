@@ -2,11 +2,12 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <title>Devi Yoga Erisa — 17 Desember 2026</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261216">
 </head>
 <body class="is-loading">
 
@@ -15,7 +16,7 @@
 
     <!-- 1. LOADING VIDEO -->
     <section id="loader" class="loader" aria-label="Memuat">
-      <video id="loaderVideo" src="assets/loading.mp4" muted playsinline autoplay preload="auto"></video>
+      <video id="loaderVideo" webkit-playsinline disablepictureinpicture disableremoteplayback src="assets/loading.mp4" muted playsinline autoplay preload="auto"></video>
     </section>
 
     <!-- 2. BANNER LANDSCAPE (3:2) + TOMBOL OPEN -->
@@ -44,7 +45,7 @@
               <p class="q-text" id="qText" aria-label="Not just another year older, but another opportunity to become better."></p>
             </div>
 </figure>
-              <figure class="vid"><video id="video2" src="assets/video-2.mp4" poster="assets/video-2-poster.jpg" muted loop playsinline preload="auto"></video></figure>
+              <figure class="vid"><video id="video2" webkit-playsinline disablepictureinpicture disableremoteplayback src="assets/video-2.mp4" poster="assets/video-2-poster.jpg" muted loop playsinline preload="auto"></video></figure>
             </div>
           </div>
           <div class="video-box">
@@ -90,7 +91,7 @@
                 </div>
               </div>
               <div class="pslide"><img src="assets/f11.jpg" alt="Devi di Raja Ampat" draggable="false" loading="lazy"></div>
-              <div class="pslide pvid"><video id="mainVideo" src="assets/video.mp4" poster="assets/video-poster.jpg" autoplay loop muted playsinline preload="auto"></video></div>
+              <div class="pslide pvid"><video id="mainVideo" webkit-playsinline disablepictureinpicture disableremoteplayback src="assets/video.mp4" poster="assets/video-poster.jpg" autoplay loop muted playsinline preload="auto"></video></div>
             </div>
             <div class="dots" id="pdots" aria-hidden="true"></div>
           </div>
@@ -104,6 +105,6 @@
 
   <audio id="bgm" src="assets/musik.mp3" loop preload="auto"></audio>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/main.js?v=20261216"></script>
 </body>
 </html>
