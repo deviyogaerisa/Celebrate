@@ -1,4 +1,27 @@
 (function () {
+  /* HP portrait: tampilkan kanvas desktop 1280x720 persis, diperkecil agar pas dengan lebar layar */
+  var DW = 1280, DH = 720;
+  function fitStage() {
+    var app = document.getElementById('app');
+    var vv = window.visualViewport;
+    var vw = Math.round((vv && vv.width) || window.innerWidth || document.documentElement.clientWidth);
+    var vh = Math.round((vv && vv.height) || window.innerHeight || document.documentElement.clientHeight);
+    var portrait = vh > vw;
+    document.body.classList.toggle('fit', portrait);
+    if (portrait) {
+      var sc = vw / DW;
+      app.style.width = DW + 'px'; app.style.height = DH + 'px';
+      app.style.transform = 'scale(' + sc + ')';
+      app.style.top = Math.max(0, (vh - DH * sc) / 2) + 'px';
+    } else {
+      app.removeAttribute('style');
+    }
+  }
+  fitStage();
+  window.addEventListener('resize', fitStage);
+  window.addEventListener('orientationchange', function(){ setTimeout(fitStage, 250); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fitStage);
+
   var body = document.body;
   var loaderVideo = document.getElementById('loaderVideo');
   var hero = document.getElementById('hero');
