@@ -154,6 +154,7 @@
     new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         video2Visible = en.isIntersecting && phase !== 'photos';
+        video2Wanted = video2Visible;
         if (video2Visible) {
           playVideo2();
           syncPlayBtn2();
@@ -178,8 +179,10 @@
   function slideToVideo() {
     var fig = video2.parentNode;
     var target = strip.scrollLeft + fig.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+    video2Wanted = phase !== 'photos';
     function arrived() {
       video2Visible = phase !== 'photos';
+      video2Wanted = video2Visible;
       if (video2Visible) {
         playVideo2();
         syncPlayBtn2();
@@ -192,7 +195,7 @@
     glide(strip, target, 1.7, arrived);
   }
 
-  var video2Visible = false;
+  var video2Visible = false, video2Wanted = false;
 
   /* ---- HP berdiri: fase 1 = foto+kutipan lalu video, fase 2 = foto, surat, video ---- */
   var phase = '', nextT = null;
@@ -205,7 +208,7 @@
   }
   function goPhotos() {
     clearTimeout(nextT);
-    phase = 'photos'; video2Visible = false;
+    phase = 'photos'; video2Visible = false; video2Wanted = false;
     nextBtn.classList.remove('show');
     applyPhase();
     try { video2.pause(); } catch (e) {}
@@ -228,7 +231,7 @@
     strip.style.scrollBehavior = 'auto';
     strip.scrollLeft = strip.scrollWidth;
     requestAnimationFrame(function () { strip.style.scrollBehavior = ''; });
-    video2Visible = true;
+    video2Visible = true; video2Wanted = true;
     playVideo2();
     syncPlayBtn2();
     nextBtn.classList.add('show');
@@ -429,18 +432,15 @@
     var v = mainVideo.play();
     if (v && v.catch) v.catch(function () {});
   }
-  function unlockMedia(v) {
+  function unlockMedia(v, isV2) {
     try {
       v.defaultMuted = true; v.muted = true;
-      if (v.readyState >= 2) {
-        var pr = v.play();
-        if (pr && pr.then) {
-          pr.then(function () {
-            if (!body.classList.contains('is-isi')) { v.pause(); v.currentTime = 0; }
-          }).catch(function () {});
-        }
-      } else {
-        v.load();
+      var pr = v.play();
+      if (pr && pr.then) {
+        pr.then(function () {
+          var keep = isV2 ? video2Wanted : (body.classList.contains('is-isi') && !body.classList.contains('mob'));
+          if (!keep) { v.pause(); v.currentTime = 0; }
+        }).catch(function () {});
       }
     } catch (e) {}
   }
@@ -449,8 +449,8 @@
     // dipanggil langsung dari klik, jadi browser mengizinkan suara & video autoplay
     var a = bgm.play();
     if (a && a.catch) a.catch(function () {});
-    unlockMedia(video2);
-    unlockMedia(mainVideo);
+    unlockMedia(video2, true);
+    unlockMedia(mainVideo, false);
     curtain.classList.add('on');
     setTimeout(function () {
       body.classList.remove('is-hero');
