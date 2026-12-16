@@ -317,3 +317,7 @@ body{overflow:hidden;position:fixed;inset:0;width:100%}
 
 /* ===== Revisi 18: surat 3 (foto no.10) naikkan fokus supaya wajah terlihat ===== */
 .mob .video-box .pslide.letter:nth-child(10) img{object-position:50% 68%}
+
+/* ===== Revisi 19: ruang aman di bawah surat (titik indikator + area aman iPhone) ===== */
+.mob .letter-text::after{height:calc(52px + env(safe-area-inset-bottom,0px))}
+.playbtn.show{width:76px;height:76px;margin:-38px 0 0 -38px;font-size:30px}

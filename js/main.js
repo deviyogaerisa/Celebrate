@@ -272,7 +272,7 @@
       cur = i;
       var di = i >= N ? 0 : i;
       if (di === N - 1) playVideo();
-      letters.forEach(function (L, k) { if (!L) return; if (k === i) playLetter(L); else resetLetter(L); });
+      letters.forEach(function (L, k) { if (!L) return; if (k === i) { fitLetterNow(); playLetter(L); } else resetLetter(L); });
       dots.forEach(function (d, k) { d.classList.toggle('on', k === di); });
     }
     function indexNow() {
@@ -328,8 +328,10 @@
       });
     })();
 
-    /* surat di foto no. 3: kecilkan huruf sampai muat di frame */
-    function fitLetter() {
+    /* surat di foto no. 3: kecilkan huruf sampai muat di frame.
+       dihitung ulang tiap ukuran layar berubah (toolbar Safari HP naik/turun) dan saat slide tampil,
+       jadi huruf tidak melompat saat dibaca dan teks bawah tidak terpotong */
+    function fitLetterNow() {
       letters.forEach(function (L) {
         if (!L) return;
         var box = L.box, size = Math.min(17, Math.max(7, pscroll.clientHeight / 34));
@@ -339,8 +341,13 @@
         }
       });
     }
-    fitLetter();
+    var fitRaf = 0;
+    function fitLetter() { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitLetterNow); }
+    fitLetterNow();
     window.addEventListener('resize', fitLetter);
+    window.addEventListener('orientationchange', function () { setTimeout(fitLetter, 300); });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', fitLetter);
+    if (window.ResizeObserver) new ResizeObserver(fitLetter).observe(pscroll);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLetter);
 
     activate(0);
@@ -373,6 +380,20 @@
   });
 
   /* ---- video isi selalu berulang ---- */
+  mainVideo.defaultMuted = true; mainVideo.muted = true;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting && body.classList.contains('is-isi')) {
+          playVideo();
+          setTimeout(function () { if (mainVideo.paused) playVideo(); }, 600);
+        }
+      });
+    }, { root: pscroll, threshold: 0.5 }).observe(mainVideo.parentNode);
+  }
+  mainVideo.addEventListener('canplay', function () {
+    if (body.classList.contains('is-isi') && mainVideo.parentNode.getBoundingClientRect().width && mainVideo.paused) playVideo();
+  });
   mainVideo.loop = true;
   mainVideo.addEventListener('ended', function () { mainVideo.currentTime = 0; playVideo(); });
   document.addEventListener('visibilitychange', function () {
