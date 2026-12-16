@@ -218,14 +218,16 @@ body.is-isi .isi{opacity:1;visibility:visible}
 /* ===== Revisi 10: foto no. 3 = surat undangan di atas foto ===== */
 .video-box .pslide.letter img{filter:brightness(.32) saturate(.9)}
 .letter-text{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;
-  padding:6% 9% 11%;text-align:center;font:italic 400 14px/1.4 var(--serif);color:var(--paper);text-shadow:0 1px 10px rgba(0,0,0,.7)}
+  padding:5% 8% 10%;text-align:center;font:italic 400 14px/1.42 var(--serif);color:var(--paper);text-shadow:0 1px 10px rgba(0,0,0,.7);
+  overflow-y:auto;scrollbar-width:none}
+.letter-text::-webkit-scrollbar{display:none}
 .letter-text p{margin:0 0 .75em}
 .letter-text .to{font-style:normal;font-weight:500;letter-spacing:.02em}
 .letter-text .sign{margin:.4em 0 0}
 .letter-text .sign em{display:block;margin-top:.25em}
 
 /* ===== Revisi 11: surat lebih kecil, font normal (tidak miring), muncul dengan animasi GSAP ===== */
-.letter-text{font:400 12px/1.5 var(--sans);letter-spacing:.01em}
+.letter-text{font:400 12px/1.42 var(--sans);letter-spacing:.01em}
 .letter-text .to{font-weight:700}
 .letter-text .sign em{font-style:normal;font-weight:300}
 

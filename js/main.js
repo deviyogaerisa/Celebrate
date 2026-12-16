@@ -164,8 +164,16 @@
           clearTimeout(nextT); nextBtn.classList.remove('show');
         }
       });
-    }, { root: strip, threshold: 0.6 }).observe(video2);
+    }, { root: strip, threshold: 0.5 }).observe(video2.parentNode);
   }
+  ['canplay', 'loadeddata'].forEach(function (ev) {
+    video2.addEventListener(ev, function () {
+      if (video2Visible && phase !== 'photos' && video2.paused) {
+        playVideo2();
+        syncPlayBtn2();
+      }
+    });
+  });
 
   function slideToVideo() {
     var fig = video2.parentNode;
@@ -175,6 +183,8 @@
       if (video2Visible) {
         playVideo2();
         syncPlayBtn2();
+        setTimeout(function () { if (video2Visible && phase !== 'photos' && video2.paused) { playVideo2(); syncPlayBtn2(); } }, 400);
+        setTimeout(function () { if (video2Visible && phase !== 'photos' && video2.paused) { playVideo2(); syncPlayBtn2(); } }, 1200);
         if (phase === 'intro') armNext();
       }
     }
@@ -390,10 +400,10 @@
       var box = L.box;
       if (pscroll.clientHeight < 100 || box.clientHeight < 60) return;
       var isMob = body.classList.contains('mob');
-      var minSize = isMob ? 9.5 : 5;
-      var size = isMob ? 15.5 : Math.min(17, Math.max(7, pscroll.clientHeight / 34));
+      var minSize = isMob ? 9.5 : 11;
+      var size = isMob ? 15.5 : Math.min(16.5, Math.max(11, pscroll.clientHeight / 38));
       box.style.fontSize = size + 'px';
-      while (size > minSize && box.scrollHeight > box.clientHeight - 2) {
+      while (size > minSize && box.scrollHeight > box.clientHeight + 2) {
         size -= 0.5; box.style.fontSize = size + 'px';
       }
     }
@@ -422,11 +432,15 @@
   function unlockMedia(v) {
     try {
       v.defaultMuted = true; v.muted = true;
-      var pr = v.play();
-      if (pr && pr.then) {
-        pr.then(function () {
-          if (!body.classList.contains('is-isi')) { v.pause(); v.currentTime = 0; }
-        }).catch(function () {});
+      if (v.readyState >= 2) {
+        var pr = v.play();
+        if (pr && pr.then) {
+          pr.then(function () {
+            if (!body.classList.contains('is-isi')) { v.pause(); v.currentTime = 0; }
+          }).catch(function () {});
+        }
+      } else {
+        v.load();
       }
     } catch (e) {}
   }
