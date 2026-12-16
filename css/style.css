@@ -218,23 +218,13 @@ body.is-isi .isi{opacity:1;visibility:visible}
 /* ===== Revisi 10: foto no. 3 = surat undangan di atas foto ===== */
 .video-box .pslide.letter img{filter:brightness(.32) saturate(.9)}
 .letter-text{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;
-  padding:5% 8% 10%;text-align:center;font:italic 400 14px/1.42 var(--serif);color:var(--paper);text-shadow:0 1px 10px rgba(0,0,0,.7);
+  padding:5% 8% 10%;text-align:center;font:400 14px/1.4 var(--serif);letter-spacing:.01em;color:var(--paper);text-shadow:0 1px 10px rgba(0,0,0,.7);
   overflow-y:auto;scrollbar-width:none}
 .letter-text::-webkit-scrollbar{display:none}
-.letter-text p{margin:0 0 .75em}
-.letter-text .to{font-style:normal;font-weight:500;letter-spacing:.02em}
-.letter-text .sign{margin:.4em 0 0}
-.letter-text .sign em{display:block;margin-top:.25em}
-
-/* ===== Revisi 11: surat lebih kecil, font normal (tidak miring), muncul dengan animasi GSAP ===== */
-.letter-text{font:400 12px/1.42 var(--sans);letter-spacing:.01em}
-.letter-text .to{font-weight:700}
-.letter-text .sign em{font-style:normal;font-weight:300}
-
-/* ===== Revisi 12: hanya baris pertama yang tebal, sisanya sama seperti baris paling bawah ===== */
-.letter-text{font-weight:300}
-.letter-text .to{font-weight:700}
-.letter-text .sign,.letter-text .sign em{font-weight:300;font-style:normal}
+.letter-text p{margin:0 0 .65em}
+.letter-text .to{font-style:normal;font-weight:600;letter-spacing:.02em}
+.letter-text .sign{margin:.4em 0 0;font-weight:400;font-style:normal}
+.letter-text .sign em{display:block;margin-top:.25em;font-weight:400;font-style:normal}
 
 /* ===== Revisi 13: HP portrait = tampilan desktop persis (kanvas 1280x720 diperkecil sesuai lebar layar) ===== */
 .fit .app{position:absolute;left:0;margin:0;transform-origin:0 0}
